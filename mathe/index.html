@@ -7,7 +7,7 @@
 <title>Mathe 7 · Dezember 2026</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%237048e8'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle'%3E%F0%9F%93%90%3C/text%3E%3C/svg%3E">
 <style>
-:root{--bg:#f4f0ff;--card:#fff;--ink:#1d1737;--muted:#6a6385;--pri:#7048e8;--ok:#15803d;--okbg:#e6f7ec;--bad:#c81e1e;--badbg:#fdecec;--line:#ddd3fb}
+:root{--bg:#f4f0ff;--card:#fff;--ink:#1d1737;--muted:#6a6385;--pri:#7048e8;--btn:#7048e8;--ok:#15803d;--okbg:#e6f7ec;--bad:#c81e1e;--badbg:#fdecec;--line:#ddd3fb}
 @media (prefers-color-scheme:dark){:root{--bg:#16112b;--card:#221b45;--ink:#f0ecff;--muted:#b0a7d6;--pri:#9775fa;--ok:#4ade80;--okbg:#12351f;--bad:#f87171;--badbg:#3b1717;--line:#3b3270}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
@@ -18,12 +18,12 @@ button{cursor:pointer;min-height:48px}
 h1{font-size:1.45rem;margin:0 0 4px;font-weight:900}
 .sub{color:var(--muted);margin:0 0 16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-.btn{width:100%;border:0;border-radius:14px;padding:12px;font-weight:800;background:var(--pri);color:#fff;margin-top:8px}
+.btn{width:100%;border:0;border-radius:14px;padding:12px;font-weight:800;background:var(--btn);color:#fff;margin-top:8px}
 .btn.sec{background:var(--card);color:var(--ink);border:2px solid var(--line)}
 .back{background:none;border:0;color:var(--pri);font-weight:800;padding:0;margin-bottom:8px}
 .topic{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px}
 .topic b{display:block}.topic span{color:var(--muted);font-size:.9rem}
-.formula{background:var(--pri);color:#fff;border-radius:12px;padding:8px;text-align:center;font-weight:800;margin:8px 0}
+.formula{background:var(--btn);color:#fff;border-radius:12px;padding:8px;text-align:center;font-weight:800;margin:8px 0}
 .q{font-size:1.2rem;font-weight:800;margin:6px 0 12px}
 .opts{display:grid;gap:10px}
 .opt{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px;font-weight:700}
@@ -130,11 +130,11 @@ const G={
 // Hinweis: Höhe-Dreieck mit ungerader g·h ergibt .5-Flächen; Eingabe akzeptiert Komma/Punkt.
 
 // ---- Inhalte ----
-const HOEHE=`<svg viewBox="0 0 220 90" width="220"><polygon points="20,80 190,80 120,15" fill="none" stroke-width="2"/><line class="h" x1="120" y1="15" x2="120" y2="80" stroke-width="2"/><text x="124" y="52" font-size="14" stroke="none" fill="currentColor">h</text><text x="95" y="90" font-size="14" stroke="none" fill="currentColor">g</text></svg>`;
+const HOEHE=`<svg viewBox="0 0 220 100" width="220"><polygon points="20,80 190,80 120,15" fill="none" stroke-width="2"/><line class="h" x1="120" y1="15" x2="120" y2="80" stroke-width="2"/><text x="124" y="52" font-size="14" stroke="none" fill="currentColor">h</text><text x="95" y="96" font-size="14" stroke="none" fill="currentColor">g</text></svg>`;
 const TOPICS=[
  {id:'dreieck',t:'Dreiecksarten',i:'🔺',d:'nach Seiten und Winkeln',
   learn:`<ul><li><b>Nach Seiten:</b> gleichseitig (3 gleiche), gleichschenklig (2 gleiche), ungleichseitig.</li><li><b>Nach Winkeln:</b> spitzwinklig (alle &lt;90°), rechtwinklig (ein 90°), stumpfwinklig (ein &gt;90°).</li><li>Winkelsumme immer <b>180°</b>.</li></ul>`},
- {id:'viereck',t:'Vierecksarten',i:'◼️',d:'Quadrat, Raute, Trapez …',
+ {id:'viereck',t:'Vierecksarten',i:'🟦',d:'Quadrat, Raute, Trapez …',
   learn:`<ul><li><b>Quadrat:</b> 4 gleiche Seiten, 4 rechte Winkel.</li><li><b>Rechteck:</b> 4 rechte Winkel.</li><li><b>Raute:</b> 4 gleiche Seiten, Diagonalen senkrecht.</li><li><b>Parallelogramm:</b> 2 Paar parallele Seiten.</li><li><b>Trapez:</b> mind. 1 Paar parallele Seiten.</li><li><b>Drachen:</b> 2 Paar benachbarte gleiche Seiten.</li></ul>Haus der Vierecke: Quadrat ⊂ Rechteck/Raute ⊂ Parallelogramm ⊂ Trapez.`},
  {id:'umfang',t:'Umfang',i:'📏',d:'Drei- und Vierecke',
   learn:`Umfang = Summe aller Seitenlängen.<div class="formula">Rechteck/Parallelogramm: u = 2·(a+b)</div><div class="formula">Quadrat/Raute: u = 4·a</div><div class="formula">Dreieck: u = a+b+c</div>`},
@@ -146,12 +146,12 @@ const $=document.getElementById('app'); let S;
 const load=()=>{try{return JSON.parse(localStorage.getItem('mathe7'))||{}}catch(e){return{}}};
 const save=(k,v)=>{try{const o=load();o[k]=Math.max(o[k]||0,v);localStorage.setItem('mathe7',JSON.stringify(o))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const N=8;
+const N=8, de=s=>String(s).replace(/(\d)\.(\d)/g,'$1,$2'); // Anzeige mit Dezimalkomma
 
 function home(){const b=load();
- $.innerHTML=`<h1>📐 Mathe 7</h1><p class="sub">Dreiecke &amp; Vierecke · Hamburg, Gymnasium</p>`+
+ $.innerHTML=`<a class="back" href="../" style="display:inline-flex;align-items:center;min-height:44px;text-decoration:none">‹ Alle Themen</a><h1>📐 Mathe 7 · Dezember 2026</h1><p class="sub">Dreiecke &amp; Vierecke</p>`+
  TOPICS.map(t=>`<button class="topic" data-id="${t.id}"><div><b>${t.i} ${t.t}</b><span>${t.d} · Bestwert ${b[t.id]??0}/${N}</span></div><span>›</span></button>`).join('')+
- `<p class="sub"><a href="../" style="color:var(--pri)">← Lern-Hub</a></p>`;
+ ``;
  $.querySelectorAll('.topic').forEach(e=>e.onclick=()=>topic(e.dataset.id));}
 
 function topic(id){const t=TOPICS.find(x=>x.id===id);
@@ -160,7 +160,7 @@ function topic(id){const t=TOPICS.find(x=>x.id===id);
 
 function start(id,qs){S={id,n:0,ok:0,cur:null,qs:qs||null,T:qs?qs.length:N,wrong:[]};ask();}
 function ask(){const q=S.cur=S.qs?S.qs[S.n]:G[S.id]();
- $.innerHTML=`<button class="back">‹ Abbrechen</button><div class="bar"><i style="width:${S.n/S.T*100}%"></i></div><div class="card"><div class="q">${S.qs?'Wiederholung ':''}${S.n+1}/${S.T}: ${esc(q.q)}</div>${q.fig||''}`+
+ $.innerHTML=`<button class="back">‹ Abbrechen</button><div class="bar"><i style="width:${S.n/S.T*100}%"></i></div><div class="card"><div class="q">${S.qs?'Wiederholung ':''}${S.n+1}/${S.T}: ${esc(de(q.q))}</div>${q.fig||''}`+
  (q.opts?`<div class="opts">${shuffle(q.opts).map(o=>`<button class="opt">${esc(o)}</button>`).join('')}</div>`
    :`<input class="ans" inputmode="decimal" autocomplete="off" placeholder="Antwort in ${q.unit}"><button class="btn">Prüfen</button>`)+`</div><div id="fb"></div>`;
  $.querySelector('.back').onclick=()=>topic(S.id);
@@ -173,12 +173,13 @@ function check(v,btn){if(S.done)return;const q=S.cur;
  S.done=true;S.ok+=ok;if(!ok)S.wrong.push(q);
  if(q.opts)$.querySelectorAll('.opt').forEach(b=>{if(b.textContent===q.ans)b.classList.add('right');else if(b===btn)b.classList.add('wrong')});
  else{$.querySelector('.ans').disabled=true;$.querySelector('.card .btn').remove();}
- document.getElementById('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'✅ Richtig!':'❌ Richtig wäre: '+esc(q.ans)+(q.unit?' '+q.unit:'')}<br><small>${esc(q.why)}</small></div><button class="btn" id="nx">${S.n+1<S.T?'Weiter':'Ergebnis'}</button>`;
+ document.getElementById('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'✅ Richtig!':'❌ Richtig wäre: '+esc(de(q.ans))+(q.unit?' '+q.unit:'')}<br><small>${esc(de(q.why))}</small></div><button class="btn" id="nx">${S.n+1<S.T?'Weiter':'Ergebnis'}</button>`;
+ document.getElementById('nx').scrollIntoView({block:'nearest'});
  document.getElementById('nx').onclick=()=>{S.done=false;S.n++;S.n<S.T?ask():end();};}
 
 function end(){const T=S.T,w=S.wrong,id=S.id,rep=!!S.qs;if(!rep)save(id,S.ok);
  $.innerHTML=`<h1>${S.ok>=T-1?'🎉':'💪'} ${S.ok}/${T} richtig</h1><p class="sub">${rep?(w.length?'Wiederholung: noch nicht alles richtig.':'Alles aus der Wiederholung sitzt jetzt!'):(S.ok===T?'Perfekt!':'Nochmal üben macht sicher.')}</p>`+
- (w.length?`<div class="card"><b>Das war falsch:</b><ul>${w.map(q=>`<li>${esc(q.q)}<br><small>Richtig: <b>${esc(q.ans)}${q.unit?' '+q.unit:''}</b> – ${esc(q.why)}</small></li>`).join('')}</ul></div><button class="btn" id="r">Falsche nochmal (${w.length})</button>`:'')+
+ (w.length?`<div class="card"><b>Das war falsch:</b><ul>${w.map(q=>`<li>${esc(de(q.q))}<br><small>Richtig: <b>${esc(de(q.ans))}${q.unit?' '+q.unit:''}</b> – ${esc(de(q.why))}</small></li>`).join('')}</ul></div><button class="btn" id="r">Falsche nochmal (${w.length})</button>`:'')+
  `<button class="btn sec" id="a">Neue Aufgaben</button><button class="btn sec" id="b">Zum Thema</button>`;
  if(w.length)document.getElementById('r').onclick=()=>start(id,shuffle(w));
  document.getElementById('a').onclick=()=>start(id);document.getElementById('b').onclick=()=>topic(id);}
