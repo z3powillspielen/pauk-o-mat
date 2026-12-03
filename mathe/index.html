@@ -165,7 +165,7 @@ function ask(){const q=S.cur=S.qs?S.qs[S.n]:G[S.id]();
    :`<input class="ans" inputmode="decimal" autocomplete="off" placeholder="Antwort in ${q.unit}"><button class="btn">Prüfen</button>`)+`</div><div id="fb"></div>`;
  $.querySelector('.back').onclick=()=>topic(S.id);
  if(q.opts)$.querySelectorAll('.opt').forEach(b=>b.onclick=()=>check(b.textContent,b));
- else{const i=$.querySelector('.ans');i.focus();$.querySelector('.btn').onclick=()=>check(i.value);i.onkeydown=e=>e.key==='Enter'&&check(i.value);}}
+ else{const i=$.querySelector('.ans');i.focus();$.querySelector('.btn').onclick=()=>check(i.value);i.onkeydown=e=>{if(e.key==='Enter')check(i.value)};}}
 
 function check(v,btn){if(S.done)return;const q=S.cur;
  const ok=q.opts?v===q.ans:Math.abs(parseFloat(String(v).replace(',','.'))-q.ans)<1e-9;
