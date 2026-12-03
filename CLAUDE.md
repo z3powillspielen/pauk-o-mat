@@ -4,9 +4,27 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Static learning apps ("Lern-Apps") for a 7th-grade student (Hamburg school). Plain HTML/CSS/JS, no build step, no dependencies, no test suite (see *Testing*), no package manager. Main test device: Pixel 7 (412×915), Chrome. All UI text and content is German (except target-language content, e.g. Spanish).
+Static learning apps ("Lern-Apps") for a 7th-grade student at a Hamburg Stadtteilschule, erweitertes Niveau (Abitur after 13 years), and their classmates (parents may use them too). Each app covers its topic completely, for learning, self-checks and exam preparation. Plain HTML/CSS/JS, no build step, no dependencies, no test suite (see *Testing*), no package manager. Must work on any device (phones, tablets, desktop); main test device: Pixel 7 (412×915), Chrome. Hosted on GitHub Pages from `main`. All UI text and content is German (except target-language content, e.g. Spanish).
 
 Serve the repo root to test (`python3 -m http.server`, then open `http://localhost:8000/`). Opening a single `index.html` via `file://` works for that page, but hub/subject links (`../`, `spanisch/`) are directory URLs and only resolve when served.
+
+## Content sources and accuracy (applies to every app)
+
+- **Sources:** The user provides lists, PDFs or photos (task lists, preparation sheets, topic collections) *for analysis only*. Build the content from that analysis, in our own wording and with our own tasks; don't copy the material. The material itself stays unpublished: keep it in `quellen/` (gitignored) and never commit or link it. The repo is public.
+- **Accuracy:** Content must match common school knowledge for Klasse 7, Stadtteilschule, erweitertes Niveau (Hamburg). **No invented facts.** Only fictional examples (names, numbers, situations) are allowed, and they must be realistic.
+- **Claude checks the content.** The user does not review each app. So verify before launch (recompute answers, check against the provided material and well-established school knowledge) and say in the final report what was verified, how, and what stays uncertain. If something can't be confirmed, don't guess: mark it in the UI (like Geographie's `std: true`) or leave it out and ask.
+- Requirements differ per subject (e.g. Mathe: exact, automatically verified answers; languages: correct grammar and vocabulary of the target language; Geographie: facts, maps, numbers). Record subject-specific rules in that subject's section.
+- Not yet checked against the Hamburg Bildungsplan itself.
+- Unknown yet: which further subjects, and their specific rules. Ask when a new subject starts.
+
+## Learning experience
+
+- Address the learner with "du"; friendly and motivating, suited to a 13-year-old.
+- Where possible, offer the self-rating (🌱🌿🌳) and store results, and show both in a friendly way in relation to each other (e.g. self-rating vs. actual result, progress as "x von y"). Progress stays on the device. Spanisch and Mathe don't have the self-rating yet.
+
+## Lifecycle
+
+New apps are added over time and old ones fade out gradually (e.g. Español 7 is to be archived at some point). There is no archiving mechanism yet: don't delete or hide an app without asking.
 
 ## Structure
 
