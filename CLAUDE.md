@@ -14,17 +14,18 @@ Serve the repo root to test (`python3 -m http.server`, then open `http://localho
 - **Accuracy:** Content must match common school knowledge for Klasse 7, Stadtteilschule, erweitertes Niveau (Hamburg). **No invented facts.** Only fictional examples (names, numbers, situations) are allowed, and they must be realistic.
 - **Claude checks the content.** The user does not review each app. So verify before launch (recompute answers, check against the provided material and well-established school knowledge) and say in the final report what was verified, how, and what stays uncertain. If something can't be confirmed, don't guess: mark it in the UI (like Geographie's `std: true`) or leave it out and ask.
 - Requirements differ per subject (e.g. Mathe: exact, automatically verified answers; languages: correct grammar and vocabulary of the target language; Geographie: facts, maps, numbers). Record subject-specific rules in that subject's section.
-- Not yet checked against the Hamburg Bildungsplan itself.
+- **Bildungsplan:** The Hamburg Bildungspläne are in `quellen/*.pdf` (gitignored; Rahmenpläne for many subjects, e.g. `mathematik-sts-2022-data.pdf` = Stadtteilschule Jg. 5–11). Several are Studienstufe plans and irrelevant for Klasse 7. Read them with `pdftotext -layout`. Bold/italic marks (which show the level, e.g. "bis zum mittleren Schulabschluss") get lost that way: if the level matters, view the page as an image. The Bildungsplan sets scope and terminology (e.g. "Drachenviereck"); the teacher's topic list decides what is actually tested. Check each app against the matching module.
+- **Research:** Researching reliable web sources is allowed and expected, especially for Geographie and MINT. Prefer official and educational sources (Bildungspläne, Landesbildungsserver, Statistisches Bundesamt, DWD, BKG, NASA/ESA, PTB, universities/authorities, established textbooks and encyclopedias); no forums or content farms. Cross-check facts with at least two independent sources, note the year for data that changes (population, records), rewrite in our own words (copyright), and name the sources in the final report.
 - Unknown yet: which further subjects, and their specific rules. Ask when a new subject starts.
 
 ## Learning experience
 
 - Address the learner with "du"; friendly and motivating, suited to a 13-year-old.
-- Where possible, offer the self-rating (🌱🌿🌳) and store results, and show both in a friendly way in relation to each other (e.g. self-rating vs. actual result, progress as "x von y"). Progress stays on the device. Spanisch and Mathe don't have the self-rating yet.
+- Where possible, offer the self-rating (🌱🌿🌳) and store results, and show both in a friendly way in relation to each other (self-rating next to the actual result, e.g. "Du hast dich mit 🌳 eingeschätzt, Ergebnis: 5 von 8"; progress as "x von y"). Progress stays on the device. Spanisch and Mathe don't have the self-rating yet.
 
 ## Lifecycle
 
-New apps are added over time and old ones fade out gradually (e.g. Español 7 is to be archived at some point). There is no archiving mechanism yet: don't delete or hide an app without asking.
+New apps are added over time and old ones fade out gradually (e.g. Español 7 is to be archived at some point). Archiving: an archived app must no longer be reachable on the site but stay in GitHub so its content can be reused. Procedure: tag the last commit (`git tag archiv/<fach>-<klasse>-<monat-jahr> <commit>` and push the tag), then remove the folder and the hub entry from `main`. Retrieve content with `git show <tag>:<fach>/index.html`. (The repo is public, so archived code stays readable on GitHub, just not served as an app.) Never archive, delete or hide an app without asking.
 
 ## Structure
 
