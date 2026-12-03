@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Static learning apps ("Lern-Apps") for a 7th-grade student (Hamburg school). Plain HTML/CSS/JS, no build step, no dependencies, no tests, no package manager. All UI text and content is German (except target-language content, e.g. Spanish).
+Static learning apps ("Lern-Apps") for a 7th-grade student (Hamburg school). Plain HTML/CSS/JS, no build step, no dependencies, no test suite (see *Testing*), no package manager. Main test device: Pixel 7 (412×915), Chrome. All UI text and content is German (except target-language content, e.g. Spanish).
 
 Serve the repo root to test (`python3 -m http.server`, then open `http://localhost:8000/`). Opening a single `index.html` via `file://` works for that page, but hub/subject links (`../`, `spanisch/`) are directory URLs and only resolve when served.
 
@@ -12,7 +12,7 @@ Serve the repo root to test (`python3 -m http.server`, then open `http://localho
 
 - `index.html` is the hub. Topics are rendered from the `TOPICS` array in its inline script. **Adding a subject = one new folder `<fach>/index.html` + one line in `TOPICS`** (`title`, `desc`, `icon`, `color`, `href`, `added: 'YYYY-MM-DD'`). Sorting is newest `added` first; on equal dates the later array entry wins. Also update the `<noscript>` fallback links.
 - Month/year appears in three places that must stay in sync: the hub's `added` (the card label is derived from it), the subject's `<title>`, and its `<h1>` (currently "Dezember 2026").
-- Each subject (`spanisch/`, `geographie/`) is one self-contained `index.html`: inline `<style>` and `<script>`, an inline SVG data-URI favicon in the subject's colour, title format `<Fach> 7 · <Monat> <Jahr>`, and a `‹ Alle Themen` link back to `../`.
+- Each subject (`spanisch/`, `geographie/`) is one self-contained `index.html`: inline `<style>` and `<script>`, an inline SVG data-URI favicon in the subject's colour, title format `<Fach> 7 · <Monat> <Jahr>`, and a `‹ Alle Themen` link back to `../` at the top. `mathe/` follows a simpler pattern, see *Mathe 7*.
 
 ## Shared pattern inside a subject app
 
@@ -27,3 +27,36 @@ The subject apps don't share code files; each repeats the same small framework. 
 ## Design conventions
 
 Mobile-first (max-width ~560px, `env(safe-area-inset-*)`, ≥44px tap targets), CSS custom properties in `:root` with a `prefers-color-scheme: dark` override, system font stack. No external requests: no CDNs, fonts, or analytics; everything works offline and progress stays on the device.
+
+## Mathe 7 (not launched yet)
+
+- `mathe/index.html` is in `main` but deliberately **not linked from the hub** (no `TOPICS` entry, no `<noscript>` link). It is still reachable by direct URL, and therefore public. To launch: add the `TOPICS` line (`icon: '📐'`, `color: '#7048e8'`, `href: 'mathe/'`, `added` = launch date) and the `<noscript>` link.
+- It deviates from the shared pattern: no `S.screen`/`go()`/`render()`; screens are plain functions (`home`, `topic`, `ask`, `check`, `end`) that write into `$` (= the `#app` element), and `save(id, best)` keeps one best per topic under `mathe7`. Decide before launch whether to align it.
+- Content: generators `G.<topic>()` return `{q, fig, opts?, ans, unit?, why}`. `fig` is an SVG from the `fig*` helpers; triangles are drawn to scale from the given sides/angles, all other figures are sketches. Wrong answers collect in `S.wrong` and can be replayed ("Falsche nochmal"); replays don't count for the best score.
+- Not covered yet: decimal/word problems, constructions (Geodreieck/Zirkel), alignment with the Hamburg curriculum. The topics came from a list, not from class material, so say so in the UI where it matters.
+
+## Content correctness
+
+- Generated questions must always be solvable with exactly one right answer. Verify generators by recomputing each answer independently from the question text over many samples (20k per generator), and check validity (triangle inequality, angle sum, whole or half-number results, e.g. via `even()`).
+- Show decimals with a comma (`de()`), accept both comma and dot as input.
+- Don't put claims into the UI that nobody confirmed (e.g. school type).
+
+## Testing
+
+There is no test suite, but verify changes before merging. Do it in a scratch copy of the page, not in the repo.
+
+- No `node` and no Playwright. `google-chrome --headless=new` works: `--dump-dom` on a copy with an appended test `<script>` that writes its result into `document.title`; `--screenshot` for visuals.
+- Headless windows can't be narrower than 500px. For 320–412px layouts load the page in `<iframe width=…>` and report back with `postMessage`. For dark mode, replace `@media (prefers-color-scheme:dark)` with `@media all` in the copy; the `--blink-settings` flag has no effect.
+- For real input behaviour, drive Chrome over the DevTools protocol (python `websockets` is installed): `Emulation.setDeviceMetricsOverride` (mobile, 412×915), `Input.dispatchTouchEvent`, `Input.dispatchKeyEvent`. Simulated `.click()` and setting `.value` do **not** catch input bugs: a keydown handler returning `false` blocked all typing and only real key events revealed it.
+- Checklist: no horizontal overflow at 320px, tap targets ≥44px, feedback and "Weiter" visible after answering on small screens, contrast ≥4.5:1 in light and dark, the on-screen keyboard doesn't hide the input.
+
+## Pitfalls
+
+- Never return a value from `onkeydown`/`onclick` property handlers: `false` cancels the default (typing). Write `{ if (…) … }`, not `… && …`.
+- The global rule `svg *{stroke:…}` overrides `stroke="none"` attributes. Text in SVGs needs `svg text{stroke:none;fill:var(--ink)}`.
+- White text on a lighter dark-mode `--pri` fails contrast. Use a separate `--btn` colour. Dark emoji such as ◼️ vanish on dark backgrounds.
+
+## Git workflow
+
+- `main` is public and is what gets published: every merge goes live immediately. Work on a branch, open a PR, merge it (merge commit); delete merged branches locally and on GitHub afterwards.
+- `gh` is installed and logged in, the remote uses HTTPS. No git identity is configured on this machine. Existing commits use `Claude <noreply@anthropic.com>`: commit with `git -c user.name=Claude -c user.email=noreply@anthropic.com commit …` instead of changing the config.
