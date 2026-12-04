@@ -70,6 +70,6 @@ Pro App: auf welchen Teil des Bildungsplans sie sich stützt. Nur Verweise, kein
 
 | App | Bezug | Stand |
 |---|---|---|
-| Mathe 7 | Mathematik, Modul „8 Vierecke“ (Jahrgang 7/8), S. 89; Mindestanforderungen Kap. 2.2 | Themen verglichen; Lücken: zusammengesetzte Figuren, Koordinatensystem, Herleitung der Formeln, Konstruktionen |
+| Mathe 7 | Mathematik, Modul „8 Vierecke“ (Jahrgang 7/8), S. 89; Mindestanforderungen Kap. 2.2 | Themen verglichen (2026-12-04). Vom Nutzer bewusst nicht aufgenommen: zusammengesetzte Figuren, Koordinatensystem, Herleitung der Formeln, Konstruktionen, weitere Fachbegriffe (z. B. „Drachenviereck“) |
 | Geographie 7 | Geographie | noch nicht abgeglichen |
 | Español 7 | Neuere Sprachen | noch nicht abgeglichen |

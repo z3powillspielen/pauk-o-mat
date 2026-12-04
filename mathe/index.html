@@ -35,6 +35,10 @@ input.ans{width:100%;font-size:1.25rem;padding:12px;border-radius:14px;border:2p
 ul{padding-left:20px;margin:6px 0}
 svg{max-width:100%;height:auto;display:block;margin:8px auto}svg *{stroke:var(--ink)}svg text{stroke:none;fill:var(--ink)}svg .f{fill:var(--line);fill-opacity:.55}svg .h{stroke:var(--pri);stroke-dasharray:4}
 .cap{text-align:center;font-size:.8rem;margin:0 0 10px}
+.prog{display:flex;gap:6px;margin:8px 0 0}
+.prog button{flex:1;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:6px 2px;font-size:.82rem;font-weight:700}
+.prog button b{display:block;font-size:1.25rem;line-height:1.2}
+.prog button.on{border-color:var(--pri);background:var(--okbg)}
 </style>
 </head>
 <body>
@@ -146,16 +150,24 @@ const $=document.getElementById('app'); let S;
 const load=()=>{try{return JSON.parse(localStorage.getItem('mathe7'))||{}}catch(e){return{}}};
 const save=(k,v)=>{try{const o=load();o[k]=Math.max(o[k]||0,v);localStorage.setItem('mathe7',JSON.stringify(o))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PROG=[['🌱','unsicher'],['🌿','geht so'],['🌳','sicher']];
+const rating=id=>(load().p||{})[id]||0;
+function setP(id,v){try{const o=load();o.p=o.p||{};if(o.p[id]===v)delete o.p[id];else o.p[id]=v;localStorage.setItem('mathe7',JSON.stringify(o))}catch(e){}topic(id)}
+// Selbsteinschätzung neben dem Ergebnis (Schwellen wie in Geographie: ab 80 % sicher, ab 50 % geht so)
+function rel(id,ok,T){const p=rating(id);if(!p)return 'Tipp: Schätze dich auf der Themenseite ein, dann vergleichen wir es mit deinem Ergebnis.';
+ const lv=ok/T>=.8?3:ok/T>=.5?2:1,m=lv>p?'Du kannst mehr, als du denkst – trau dir was zu! 💪':lv===p?'Deine Einschätzung passt gut zu deinem Ergebnis. 👍':'Hier ist noch Luft nach oben: Schau dir die Merkkarte an und übe die falschen Aufgaben nochmal. 🌱';
+ return `Du hast dich mit ${PROG[p-1][0]} eingeschätzt, Ergebnis: ${ok} von ${T}. ${m}`}
 const N=8, de=s=>String(s).replace(/(\d)\.(\d)/g,'$1,$2'); // Anzeige mit Dezimalkomma
 
 function home(){const b=load();
  $.innerHTML=`<a class="back" href="../" style="display:inline-flex;align-items:center;min-height:44px;text-decoration:none">‹ Alle Themen</a><h1>📐 Mathe 7 · Dezember 2026</h1><p class="sub">Dreiecke &amp; Vierecke</p>`+
- TOPICS.map(t=>`<button class="topic" data-id="${t.id}"><div><b>${t.i} ${t.t}</b><span>${t.d} · Bestwert ${b[t.id]??0}/${N}</span></div><span>›</span></button>`).join('')+
+ TOPICS.map(t=>`<button class="topic" data-id="${t.id}"><div><b>${t.i} ${t.t}</b><span>${t.d} · ${rating(t.id)?PROG[rating(t.id)-1][0]+' · ':''}Bestwert ${b[t.id]??0}/${N}</span></div><span>›</span></button>`).join('')+
  ``;
  $.querySelectorAll('.topic').forEach(e=>e.onclick=()=>topic(e.dataset.id));}
 
-function topic(id){const t=TOPICS.find(x=>x.id===id);
- $.innerHTML=`<button class="back">‹ Zurück</button><h1>${t.i} ${t.t}</h1><div class="card">${t.learn}</div><button class="btn">Üben (${N} Aufgaben)</button>`;
+function topic(id){const t=TOPICS.find(x=>x.id===id),p=rating(id);
+ $.innerHTML=`<button class="back">‹ Zurück</button><h1>${t.i} ${t.t}</h1><div class="card">${t.learn}</div><div class="card"><b>Wie sicher fühlst du dich bei diesem Thema?</b><div class="prog">${PROG.map(([ic,l],i)=>`<button class="${p===i+1?'on':''}" aria-pressed="${p===i+1}" aria-label="${l}" data-v="${i+1}"><b>${ic}</b>${l}</button>`).join('')}</div></div><button class="btn">Üben (${N} Aufgaben)</button>`;
+ $.querySelectorAll('.prog button').forEach(b=>b.onclick=()=>setP(id,+b.dataset.v));
  $.querySelector('.back').onclick=home; $.querySelector('.btn').onclick=()=>start(id);}
 
 function start(id,qs){S={id,n:0,ok:0,cur:null,qs:qs||null,T:qs?qs.length:N,wrong:[]};ask();}
@@ -179,6 +191,7 @@ function check(v,btn){if(S.done)return;const q=S.cur;
 
 function end(){const T=S.T,w=S.wrong,id=S.id,rep=!!S.qs;if(!rep)save(id,S.ok);
  $.innerHTML=`<h1>${S.ok>=T-1?'🎉':'💪'} ${S.ok}/${T} richtig</h1><p class="sub">${rep?(w.length?'Wiederholung: noch nicht alles richtig.':'Alles aus der Wiederholung sitzt jetzt!'):(S.ok===T?'Perfekt!':'Nochmal üben macht sicher.')}</p>`+
+ (rep?'':`<div class="card">${rel(id,S.ok,T)}</div>`)+
  (w.length?`<div class="card"><b>Das war falsch:</b><ul>${w.map(q=>`<li>${esc(de(q.q))}<br><small>Richtig: <b>${esc(de(q.ans))}${q.unit?' '+q.unit:''}</b> – ${esc(de(q.why))}</small></li>`).join('')}</ul></div><button class="btn" id="r">Falsche nochmal (${w.length})</button>`:'')+
  `<button class="btn sec" id="a">Neue Aufgaben</button><button class="btn sec" id="b">Zum Thema</button>`;
  if(w.length)document.getElementById('r').onclick=()=>start(id,shuffle(w));

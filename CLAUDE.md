@@ -21,7 +21,7 @@ Serve the repo root to test (`python3 -m http.server`, then open `http://localho
 ## Learning experience
 
 - Address the learner with "du"; friendly and motivating, suited to a 13-year-old.
-- Where possible, offer the self-rating (🌱🌿🌳) and store results, and show both in a friendly way in relation to each other (self-rating next to the actual result, e.g. "Du hast dich mit 🌳 eingeschätzt, Ergebnis: 5 von 8"; progress as "x von y"). Progress stays on the device. Spanisch and Mathe don't have the self-rating yet.
+- Where possible, offer the self-rating (🌱🌿🌳) and store results, and show both in a friendly way in relation to each other (self-rating next to the actual result, e.g. "Du hast dich mit 🌳 eingeschätzt, Ergebnis: 5 von 8"; progress as "x von y"). Progress stays on the device. Spanisch doesn't have the self-rating yet.
 
 ## Lifecycle
 
@@ -47,12 +47,12 @@ The subject apps don't share code files; each repeats the same small framework. 
 
 Mobile-first (max-width ~560px, `env(safe-area-inset-*)`, ≥44px tap targets), CSS custom properties in `:root` with a `prefers-color-scheme: dark` override, system font stack. No external requests: no CDNs, fonts, or analytics; everything works offline and progress stays on the device.
 
-## Mathe 7 (not launched yet)
+## Mathe 7 (launched 2026-12-04)
 
-- `mathe/index.html` is in `main` but deliberately **not linked from the hub** (no `TOPICS` entry, no `<noscript>` link). It is still reachable by direct URL, and therefore public. To launch: add the `TOPICS` line (`icon: '📐'`, `color: '#7048e8'`, `href: 'mathe/'`, `added` = launch date) and the `<noscript>` link.
-- It deviates from the shared pattern: no `S.screen`/`go()`/`render()`; screens are plain functions (`home`, `topic`, `ask`, `check`, `end`) that write into `$` (= the `#app` element), and `save(id, best)` keeps one best per topic under `mathe7`. Decide before launch whether to align it.
+- `mathe/index.html` is linked from the hub (`TOPICS` entry with `added: '2026-12-04'`, plus the `<noscript>` link).
+- It deviates from the shared pattern: no `S.screen`/`go()`/`render()`; screens are plain functions (`home`, `topic`, `ask`, `check`, `end`) that write into `$` (= the `#app` element), and `save(id, best)` keeps one best per topic under `mathe7`. Decision (2026-12-04): keep it as is, users don't see the difference; align it only if all apps are refactored together. The self-rating (🌱🌿🌳, `setP`) is stored under `p` in the same `mathe7` object and shown next to the result (`rel()`), not on replays.
 - Content: generators `G.<topic>()` return `{q, fig, opts?, ans, unit?, why}`. `fig` is an SVG from the `fig*` helpers; triangles are drawn to scale from the given sides/angles, all other figures are sketches. Wrong answers collect in `S.wrong` and can be replayed ("Falsche nochmal"); replays don't count for the best score.
-- Not covered yet: decimal/word problems, constructions (Geodreieck/Zirkel), alignment with the Hamburg curriculum. The topics came from a list, not from class material, so say so in the UI where it matters.
+- Scope (decided by the user on 2026-12-04): the current content is enough for Klasse 7. Deliberately **not** included, don't add: composite figures, coordinate system, formula derivations, constructions (Geodreieck/Zirkel), further terms (e.g. "Drachenviereck"). The topics come from the class's topic list; the answers are computed exactly, so no UI caveat is needed.
 
 ## Content correctness
 
@@ -64,9 +64,9 @@ Mobile-first (max-width ~560px, `env(safe-area-inset-*)`, ≥44px tap targets), 
 
 There is no test suite, but verify changes before merging. Do it in a scratch copy of the page, not in the repo.
 
-- No `node` and no Playwright. `google-chrome --headless=new` works: `--dump-dom` on a copy with an appended test `<script>` that writes its result into `document.title`; `--screenshot` for visuals.
-- Headless windows can't be narrower than 500px. For 320–412px layouts load the page in `<iframe width=…>` and report back with `postMessage`. For dark mode, replace `@media (prefers-color-scheme:dark)` with `@media all` in the copy; the `--blink-settings` flag has no effect.
-- For real input behaviour, drive Chrome over the DevTools protocol (python `websockets` is installed): `Emulation.setDeviceMetricsOverride` (mobile, 412×915), `Input.dispatchTouchEvent`, `Input.dispatchKeyEvent`. Simulated `.click()` and setting `.value` do **not** catch input bugs: a keydown handler returning `false` blocked all typing and only real key events revealed it.
+- No Playwright. `node` is installed on the main machine (not guaranteed elsewhere). `google-chrome --headless=new` works: `--dump-dom` on a copy with an appended test `<script>` that writes its result into `document.title`; `--screenshot` for visuals.
+- The headless *window* can't be narrower than 500px, and the `--blink-settings` flag has no effect on dark mode. Both work properly over the DevTools protocol (next bullet): `Emulation.setDeviceMetricsOverride` for 320–412px widths, `Emulation.setEmulatedMedia` with `prefers-color-scheme: dark` for real dark mode. Without it: `<iframe width=…>` plus `postMessage`, and a copy of the page with `@media (prefers-color-scheme:dark)` replaced by `@media all`.
+- For real input behaviour, drive Chrome over the DevTools protocol (`--remote-debugging-port`, python `websockets` is installed, serve the repo with `python3 -m http.server`): `Emulation.setDeviceMetricsOverride` (mobile, 412×915), `Input.dispatchTouchEvent`, `Input.dispatchKeyEvent`. Simulated `.click()` and setting `.value` do **not** catch input bugs: a keydown handler returning `false` blocked all typing and only real key events revealed it.
 - Checklist: no horizontal overflow at 320px, tap targets ≥44px, feedback and "Weiter" visible after answering on small screens, contrast ≥4.5:1 in light and dark, the on-screen keyboard doesn't hide the input.
 
 ## Pitfalls
