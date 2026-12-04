@@ -1,5 +1,6 @@
 // Gemeinsame Engine aller Lern-Apps (Übersicht, Lernseite, Quiz, Probe, Ergebnis, Selbsteinschätzung, Speichern).
 // Ein Fach liefert nur Inhalt: lern('<id>', {topics, probe?, keys?, std?, css?}), siehe CLAUDE.md "Neues Fach".
+// shortcut: Paritäts-/Ablauftests (seeded Vergleich alt/neu, CDP-Flows) liegen nicht im Repo, nur als Vorgehen in CLAUDE.md; ablegen, sobald ein weiteres Fach oder eine Engine-Änderung ansteht.
 // Die Helfer unten sind global und dürfen im Inhalt nicht neu deklariert werden (sonst SyntaxError).
 
 // ---------- Helfer für den Inhalt ----------
@@ -156,6 +157,7 @@ const L = {
     const Q = L.Q; if (Q.done) return;
     const q = Q.qs[Q.i], inp = $('#inp'), v = inp.value;
     if (!v.trim()) return;
+    // shortcut: parseFloat akzeptiert "28 cm" als 28 (bewusst großzügig), Einheit wird nicht geprüft; strenger machen, falls Einheiten bewertet werden sollen.
     const ok = !!(q.check ? q.check(v) : Math.abs(parseFloat(String(v).replace(',', '.')) - q.answer) < 1e-9);
     inp.disabled = true; $('#chk').style.display = 'none';
     L.feedback(ok, q, ok && q.hint && q.hintIf && q.hintIf(v) ? `<br>💡 ${q.hint}` : '');
