@@ -25,23 +25,26 @@ Serve the repo root to test (`python3 -m http.server`, then open `http://localho
 
 ## Lifecycle
 
-New apps are added over time and old ones fade out gradually (e.g. Español 7 is to be archived at some point). Archiving: an archived app must no longer be reachable on the site but stay in GitHub so its content can be reused. Procedure: tag the last commit (`git tag archiv/<fach>-<klasse>-<monat-jahr> <commit>` and push the tag), then remove the folder and the hub entry from `main`. Retrieve content with `git show <tag>:<fach>/index.html`. (The repo is public, so archived code stays readable on GitHub, just not served as an app.) Never archive, delete or hide an app without asking.
+New apps are added over time and old ones fade out gradually (Español 7 was archived on 2026-12-04 as tag `archiv/spanisch-7-dezember-2026`; its content is retrievable with `git show archiv/spanisch-7-dezember-2026:spanisch/index.html`). Archiving: an archived app must no longer be reachable on the site but stay in GitHub so its content can be reused. Procedure: tag the last commit (`git tag archiv/<fach>-<klasse>-<monat-jahr> <commit>` and push the tag), then remove the folder and its `SUBJECTS` entry from `main` (or, to only hide it from the hub first, set `hidden: true`). Retrieve content with `git show <tag>:<fach>/index.html`. (The repo is public, so archived code stays readable on GitHub, just not served as an app.) Never archive, delete or hide an app without asking.
 
-## Structure
+## Structure and framework
 
-- `index.html` is the hub. Topics are rendered from the `TOPICS` array in its inline script. **Adding a subject = one new folder `<fach>/index.html` + one line in `TOPICS`** (`title`, `desc`, `icon`, `color`, `href`, `added: 'YYYY-MM-DD'`). Sorting is newest `added` first; on equal dates the later array entry wins. Also update the `<noscript>` fallback links.
-- Month/year appears in three places that must stay in sync: the hub's `added` (the card label is derived from it), the subject's `<title>`, and its `<h1>` (currently "Dezember 2026").
-- Each subject (`spanisch/`, `geographie/`) is one self-contained `index.html`: inline `<style>` and `<script>`, an inline SVG data-URI favicon in the subject's colour, title format `<Fach> 7 · <Monat> <Jahr>`, and a `‹ Alle Themen` link back to `../` at the top. `mathe/` follows a simpler pattern, see *Mathe 7*.
+A subject app is **content only**; the page, design, quiz flow, self-rating and storage come from the shared framework (`shared/`). Plain script tags, no modules/build, so `file://` and GitHub Pages both work.
 
-## Shared pattern inside a subject app
+- `shared/subjects.js`: the **registry** (`SUBJECTS`: `id`, `key` = localStorage key, `title`, `sub`, `desc`, `icon`, `color` (one hex), `added: 'YYYY-MM-DD'`, optional `hidden`, `lang`). Hub, `<title>`, `<h1>`, favicon, theme-color, month label ("Dezember 2026") and the whole palette (hue, button colour with ≥5.2:1 contrast for white text, dark-mode accent) are derived from it. `key` of an existing subject must never change (progress would be lost).
+- `shared/lern.css`, `shared/lern.js`: design and engine (`L`: home with self-rating and "Ich kann …" cards, learn page, quiz, Probe-Arbeit, result with per-topic breakdown, "Falsche nochmal", best scores). `lern.js` also defines global helpers for content: `$ rnd rint shuffle esc fmt de mc pickWrongs`. Do **not** redeclare these (or `L`, `PROG`, `lern`, `lernTheme`) in content files: a duplicate top-level `const`/`function` is a SyntaxError that kills the whole file.
+- `<fach>/index.html` is the same standard shell for every subject (copy `shared/shell.html`); `<fach>/inhalt.js` holds the content and ends with `lern('<id>', {topics, probe?, keys?, std?, css?})`. `index.html` (hub) renders itself from `SUBJECTS` (hidden ones are skipped; no per-subject noscript list).
+- **New subject = (1) one line in `SUBJECTS`, (2) `<fach>/index.html` copied from `shared/shell.html`, (3) `<fach>/inhalt.js`.** `mathe/inhalt.js` is the smallest example, `geographie/inhalt.js` the one with free-text answers, parsers, SVGs and `std`.
+- Don't use `_`-prefixed folders (Jekyll on GitHub Pages drops them). Pages caches files ~10 min (`Cache-Control: max-age=600`): the shells include `shared/*?v=1`; **bump `?v=N` in all shells (and the hub) when `lern.js`/`subjects.js` change in a way old content can't handle.**
 
-The subject apps don't share code files; each repeats the same small framework. Keep new apps consistent with it:
+### Authoring contract (what `inhalt.js` provides)
 
-- Helpers at the top: `$`, `rnd`, `shuffle`, `esc` (always use `esc` for interpolated text into `innerHTML`), `load()`/`save()` wrapping `localStorage` under one key per app (`espanol7`, `geo7`) in try/catch.
-- A single state object `S` with `S.screen`; `go(screen, extra)` sets state and calls `render()`, which looks up a screen function by name (e.g. `{home, quiz, result, ...}[S.screen]`) and assigns its returned HTML string to `#app`. Handlers are inline `onclick="..."` calling global functions.
-- Quiz state lives in `Q` (`{i, score, done, wrong: [...]}`); flow is `start*` → `quiz` / `afterQuiz` → `answerChoice` / `answerType` → `feedback` → `next` → `result`. Best scores are saved via `save()`: Spanisch stores one best per quiz kind (`verb`, `num`); Geographie stores only the Probe-Arbeit best (`d.best`).
-- Geographie defines content as a `TOPICS` array where each topic has `id`, `title`, `kann` (learning goal "Ich kann …"), `merk` (summary bullets, HTML), and a `gen()` that returns one random question (usually via `mc(...)`). Each topic also has a 🌱🌿🌳 self-rating (`setP`, stored in `d.p[id]`). Topics with `std: true` show the `STD` warning that the content didn't come from the class's slides and should be checked against notebook/atlas. Keep that distinction honest when adding content.
-- Free-text answers are parsed leniently (accent-insensitive `norm` in Spanish; German number formats, units and coordinate notation like `50° N, 8° O` in Geographie).
+- **Topic:** `{id, title, kann: '… ich kann …', icon?, learn | merk, std?, gen}`. `learn` = HTML string (or function); `merk` = array of HTML strings (or functions, evaluated on render). `std: true` shows `cfg.std` (the "didn't come from the class's slides" warning). `id` must not be `p` or `best` (storage keys). `gen()` returns one random question.
+- **Question:** `{prompt, sub?, fig?, opts?, answer, explain, unit?, check?, hint?, hintIf?}`; `prompt`, `sub`, `explain`, `fig` are **HTML** (use `esc` for interpolated text). With `opts` (array, already shuffled, usually via `mc(prompt, sub, right, wrongs, explain, {fig})`) it is multiple choice; without, a text field: a number `answer` is compared as a number (comma or dot), otherwise provide `check(v) → bool` and a string `answer`. `cfg.keys` adds on-screen special characters (e.g. `['°','ü','ö']`) under text fields. The engine sets `topic`; don't.
+- `cfg.probe: n` adds a Probe-Arbeit (one question per topic, then random up to n). `cfg.css` adds subject-specific CSS (e.g. SVG classes); drawings with class `m` get the shared line-drawing style.
+- **Storage** (key from the registry, shape fixed since the first apps): `{<topicId>: best of 8, best: best Probe, p: {<topicId>: 1..3}}`. Bests are max; "Falsche nochmal" replays never count. Progress stays on the device.
+- Engine behaviour that must keep working (re-check after touching `lern.js`): Enter submits and never blocks typing, "Weiter" visible after answering on small screens, abort asks for confirmation, `.opts.one` for <3 options, dedupe of generated questions by prompt/sub/answer/figure, self-rating shown next to the result only for first topic runs.
+
 
 ## Design conventions
 
@@ -49,9 +52,7 @@ Mobile-first (max-width ~560px, `env(safe-area-inset-*)`, ≥44px tap targets), 
 
 ## Mathe 7 (launched 2026-12-04)
 
-- `mathe/index.html` is linked from the hub (`TOPICS` entry with `added: '2026-12-04'`, plus the `<noscript>` link).
-- It deviates from the shared pattern: no `S.screen`/`go()`/`render()`; screens are plain functions (`home`, `topic`, `ask`, `check`, `end`) that write into `$` (= the `#app` element), and `save(id, best)` keeps one best per topic under `mathe7`. Decision (2026-12-04): keep it as is, users don't see the difference; align it only if all apps are refactored together. The self-rating (🌱🌿🌳, `setP`) is stored under `p` in the same `mathe7` object and shown next to the result (`rel()`), not on replays.
-- Content: generators `G.<topic>()` return `{q, fig, opts?, ans, unit?, why}`. `fig` is an SVG from the `fig*` helpers; triangles are drawn to scale from the given sides/angles, all other figures are sketches. Wrong answers collect in `S.wrong` and can be replayed ("Falsche nochmal"); replays don't count for the best score.
+- Registry entry `added: '2026-12-04'`; content in `mathe/inhalt.js`. Generators `G.<topic>()` return `{q, fig, opts?, ans, unit?, why}` and are converted by `adapt()` into the standard question (`esc`/`de` applied there). `fig` is an SVG from the `fig*` helpers (class `m`); triangles are drawn to scale from the given sides/angles, all other figures are sketches. Answers are always whole numbers (`even()` keeps products even).
 - Scope (decided by the user on 2026-12-04): the current content is enough for Klasse 7. Deliberately **not** included, don't add: composite figures, coordinate system, formula derivations, constructions (Geodreieck/Zirkel), further terms (e.g. "Drachenviereck"). The topics come from the class's topic list; the answers are computed exactly, so no UI caveat is needed.
 
 ## Content correctness
@@ -67,12 +68,13 @@ There is no test suite, but verify changes before merging. Do it in a scratch co
 - No Playwright. `node` is installed on the main machine (not guaranteed elsewhere). `google-chrome --headless=new` works: `--dump-dom` on a copy with an appended test `<script>` that writes its result into `document.title`; `--screenshot` for visuals.
 - The headless *window* can't be narrower than 500px, and the `--blink-settings` flag has no effect on dark mode. Both work properly over the DevTools protocol (next bullet): `Emulation.setDeviceMetricsOverride` for 320–412px widths, `Emulation.setEmulatedMedia` with `prefers-color-scheme: dark` for real dark mode. Without it: `<iframe width=…>` plus `postMessage`, and a copy of the page with `@media (prefers-color-scheme:dark)` replaced by `@media all`.
 - For real input behaviour, drive Chrome over the DevTools protocol (`--remote-debugging-port`, python `websockets` is installed, serve the repo with `python3 -m http.server`): `Emulation.setDeviceMetricsOverride` (mobile, 412×915), `Input.dispatchTouchEvent`, `Input.dispatchKeyEvent`. Simulated `.click()` and setting `.value` do **not** catch input bugs: a keydown handler returning `false` blocked all typing and only real key events revealed it.
+- **Framework changes** (`shared/`): compare generator output of old vs. new with a seeded `Math.random` (`git show main:<fach>/…` gives the old version), recompute answers independently, then run the flows over CDP in 412px light and 320px dark, and measure contrast from computed styles. Real touch and key events only (see above).
 - Checklist: no horizontal overflow at 320px, tap targets ≥44px, feedback and "Weiter" visible after answering on small screens, contrast ≥4.5:1 in light and dark, the on-screen keyboard doesn't hide the input.
 
 ## Pitfalls
 
 - Never return a value from `onkeydown`/`onclick` property handlers: `false` cancels the default (typing). Write `{ if (…) … }`, not `… && …`.
-- The global rule `svg *{stroke:…}` overrides `stroke="none"` attributes. Text in SVGs needs `svg text{stroke:none;fill:var(--ink)}`.
+- The shared rule `svg.m *{stroke:…}` overrides `stroke="none"` attributes; text in such SVGs is handled by `svg.m text{stroke:none;fill:var(--ink)}`. Give hand-drawn figures class `m`; subject-specific SVG classes go into `cfg.css`.
 - White text on a lighter dark-mode `--pri` fails contrast. Use a separate `--btn` colour. Dark emoji such as ◼️ vanish on dark backgrounds.
 
 ## Git workflow
