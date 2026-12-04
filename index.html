@@ -30,27 +30,20 @@ footer{margin-top:28px;color:var(--muted);font-size:.85rem;text-align:center}
   <h1>🎓 Lern-Hub Klasse 7</h1>
   <p class="sub">Wähle ein Thema zum Üben.</p>
   <div class="list" id="list"></div>
-  <noscript><p><a href="geographie/">Geographie 7</a> · <a href="spanisch/">Español 7</a> · <a href="mathe/">Mathe 7</a></p></noscript>
+  <noscript><p>Bitte JavaScript aktivieren.</p></noscript>
   <footer>Läuft im Browser, ohne Anmeldung. Fortschritt bleibt auf diesem Gerät.</footer>
 </main>
+<script src="shared/subjects.js?v=1"></script>
 <script>
-// Neues Thema hinzufügen: eine Zeile ergänzen (und den Ordner mit index.html anlegen).
-// added = Monat der Erstellung (YYYY-MM-DD). Neueste oben; bei gleichem Datum steht der später eingetragene Eintrag zuerst.
-const TOPICS = [
-  { title: 'Español 7', desc: 'Verbendungen (-ar, -er, -ir) und Zahlen bis 100', icon: '🇪🇸', color: '#d9480f', href: 'spanisch/', added: '2026-12-01' },
-  { title: 'Geographie 7', desc: 'Karten, Maßstab, Höhenlinien und Gradnetz', icon: '🌍', color: '#0b7285', href: 'geographie/', added: '2026-12-02' },
-  { title: 'Mathe 7', desc: 'Dreiecks- und Vierecksarten, Umfang, Höhe und Flächeninhalt', icon: '📐', color: '#7048e8', href: 'mathe/', added: '2026-12-04' },
-  // { title: 'Englisch 7', desc: '…', icon: '🇬🇧', color: '#1c7ed6', href: 'englisch/', added: '2027-01-15' },
-];
-const MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
-const label = t => { const [y, m] = t.added.split('-'); return `${t.title} · ${MONTHS[+m - 1]} ${y}`; };
+// Die Fächer stehen in shared/subjects.js (neues Fach = dort eine Zeile). Neueste oben; bei gleichem Datum steht der später eingetragene zuerst.
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-document.getElementById('list').innerHTML = TOPICS
+document.getElementById('list').innerHTML = SUBJECTS
   .map((t, i) => ({ t, i }))
+  .filter(({ t }) => !t.hidden)
   .sort((a, b) => b.t.added.localeCompare(a.t.added) || b.i - a.i)
   .map(({ t }) =>
-  `<a class="topic" href="${esc(t.href)}"><div class="ico" style="background:${esc(t.color)}">${t.icon}</div>
-   <div><b>${esc(label(t))}</b><span>${esc(t.desc)}</span></div><div class="arrow">›</div></a>`).join('');
+  `<a class="topic" href="${esc(t.id)}/"><div class="ico" style="background:${esc(t.color)}">${t.icon}</div>
+   <div><b>${esc(t.title)} · ${monthLabel(t)}</b><span>${esc(t.desc)}</span></div><div class="arrow">›</div></a>`).join('');
 </script>
 </body>
 </html>
