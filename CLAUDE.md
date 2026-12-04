@@ -25,7 +25,7 @@ Serve the repo root to test (`python3 -m http.server`, then open `http://localho
 
 ## Lifecycle
 
-New apps are added over time and old ones fade out gradually (e.g. Español 7 is to be archived at some point). Archiving: an archived app must no longer be reachable on the site but stay in GitHub so its content can be reused. Procedure: tag the last commit (`git tag archiv/<fach>-<klasse>-<monat-jahr> <commit>` and push the tag), then remove the folder and its `SUBJECTS` entry from `main` (or, to only hide it from the hub first, set `hidden: true`). Retrieve content with `git show <tag>:<fach>/index.html`. (The repo is public, so archived code stays readable on GitHub, just not served as an app.) Never archive, delete or hide an app without asking.
+New apps are added over time and old ones fade out gradually (Español 7 was archived on 2026-12-04 as tag `archiv/spanisch-7-dezember-2026`; its content is retrievable with `git show archiv/spanisch-7-dezember-2026:spanisch/index.html`). Archiving: an archived app must no longer be reachable on the site but stay in GitHub so its content can be reused. Procedure: tag the last commit (`git tag archiv/<fach>-<klasse>-<monat-jahr> <commit>` and push the tag), then remove the folder and its `SUBJECTS` entry from `main` (or, to only hide it from the hub first, set `hidden: true`). Retrieve content with `git show <tag>:<fach>/index.html`. (The repo is public, so archived code stays readable on GitHub, just not served as an app.) Never archive, delete or hide an app without asking.
 
 ## Structure and framework
 
@@ -36,7 +36,6 @@ A subject app is **content only**; the page, design, quiz flow, self-rating and 
 - `<fach>/index.html` is the same standard shell for every subject (copy `shared/shell.html`); `<fach>/inhalt.js` holds the content and ends with `lern('<id>', {topics, probe?, keys?, std?, css?})`. `index.html` (hub) renders itself from `SUBJECTS` (hidden ones are skipped; no per-subject noscript list).
 - **New subject = (1) one line in `SUBJECTS`, (2) `<fach>/index.html` copied from `shared/shell.html`, (3) `<fach>/inhalt.js`.** `mathe/inhalt.js` is the smallest example, `geographie/inhalt.js` the one with free-text answers, parsers, SVGs and `std`.
 - Don't use `_`-prefixed folders (Jekyll on GitHub Pages drops them). Pages caches files ~10 min (`Cache-Control: max-age=600`): the shells include `shared/*?v=1`; **bump `?v=N` in all shells (and the hub) when `lern.js`/`subjects.js` change in a way old content can't handle.**
-- `spanisch/index.html` is still the old self-contained page (own helpers, key `espanol7`); it is listed in `SUBJECTS` for the hub only. It is not ported (archiving is planned; ask the user before either).
 
 ### Authoring contract (what `inhalt.js` provides)
 
