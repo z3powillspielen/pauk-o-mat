@@ -78,7 +78,7 @@ Mobile-first (max-width ~560px, `env(safe-area-inset-*)`, ≥44px tap targets), 
 
 ## Testing
 
-There is no test suite, but verify changes before merging. Do it in a scratch copy of the page, not in the repo.
+There is no test suite apart from `pruefe-wiederholungen.js`; verify changes before merging. Do it in a scratch copy of the page, not in the repo.
 
 Repeats, after every content or engine change (all subjects, all topics must say OK):
 

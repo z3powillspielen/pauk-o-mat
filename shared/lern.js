@@ -1,6 +1,6 @@
 // Gemeinsame Engine aller Lern-Apps (Übersicht, Lernseite, Quiz, Probe, Ergebnis, Selbsteinschätzung, Speichern).
 // Ein Fach liefert nur Inhalt: lern('<id>', {topics, n?, probe?, keys?, std?, css?}), siehe CLAUDE.md "Neues Fach".
-// shortcut: Paritäts-/Ablauftests (seeded Vergleich alt/neu, CDP-Flows) liegen nicht im Repo, nur als Vorgehen in CLAUDE.md; ablegen, sobald ein weiteres Fach oder eine Engine-Änderung ansteht.
+// shortcut: Im Repo liegt nur pruefe-wiederholungen.js; Paritäts-/Ablauftests (seeded Vergleich alt/neu, CDP-Flows) nur als Vorgehen in CLAUDE.md. Ablegen, sobald ein weiteres Fach oder eine größere Engine-Änderung ansteht.
 // Die Helfer unten sind global und dürfen im Inhalt nicht neu deklariert werden (sonst SyntaxError).
 
 // ---------- Helfer für den Inhalt ----------
