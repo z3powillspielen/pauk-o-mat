@@ -74,3 +74,13 @@ input.ans:focus{outline:none;border-color:var(--pri)}
 svg.m{max-width:100%;height:auto;display:block;margin:8px auto}
 .fig svg.m{width:240px}
 svg.m *{stroke:var(--ink)}svg.m text{stroke:none;fill:var(--ink)}svg.m .f{fill:var(--line);fill-opacity:.55}svg.m .h{stroke:var(--pri);stroke-dasharray:4}
+/* Fokus-Kennzeichen, Antipp-Aufgabe, Schreibauftrag */
+.tag{display:inline-block;background:var(--warnbg);color:var(--warn);border-radius:99px;padding:1px 8px;font-size:.75rem;font-weight:800;white-space:nowrap}
+.words{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.w{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:6px 8px;min-width:44px;font-size:1.05rem}
+.w[aria-pressed=true]{border-color:var(--pri);border-style:dashed;font-weight:800}
+.w.right{background:var(--okbg);border-color:var(--ok);border-style:solid}.w.wrong{background:var(--badbg);border-color:var(--bad);border-style:solid}
+textarea.ans{text-align:left;font-size:1.05rem;resize:vertical}textarea.ans:focus{outline:none;border-color:var(--pri)}
+textarea.ans{width:100%;font-family:inherit;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;min-height:44px;border-bottom:1px solid var(--line)}
+.check input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--btn)}
