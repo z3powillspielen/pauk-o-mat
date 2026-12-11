@@ -29,6 +29,13 @@ const LANGE=[
  'Jeden *Freitag treffen wir uns zum *Fußballspielen. Das *Gewinnen ist nicht das *Wichtigste. Wir *lachen *abends noch lange darüber.',
  'In der *Dunkelheit hörte ich ein leises *Kratzen. Zuerst dachte ich an nichts *Gutes. Dann sah ich die *kleine *Maus unter dem *Schrank.',
  'Morgen *Abend beginnt das *Schulfest. Das *Aufbauen dauert am *längsten. Hoffentlich passiert dabei nichts *Dummes.',
+ 'Am *Sonntag besuchten wir den *Zoo. Beim *Füttern der *Affen mussten alle *lachen. Die *Elefanten gefielen mir am *besten.',
+ 'Seit *September lerne ich *Gitarre. Das *Üben fällt mir manchmal *schwer. Trotzdem macht mir das *Spielen viel *Freude.',
+ 'In den *Ferien fuhren wir an die *Nordsee. Zum *Baden war das *Wasser zu *kalt. Wir fanden aber viel *Schönes am *Strand.',
+ 'Heute *Morgen klingelte mein *Wecker nicht. Beim *Anziehen musste ich mich sehr *beeilen. Zum *Glück ist nichts *Schlimmes passiert.',
+ 'Unsere *Klasse plant einen *Basar. Das *Basteln beginnt am *Dienstag. Jeder soll etwas *Selbstgemachtes *mitbringen.',
+ 'Mein *Onkel arbeitet *nachts in einer *Bäckerei. Das frühe *Aufstehen stört ihn nicht. Er sagt, das *Brot schmecke frisch am *besten.',
+ 'Am *Nachmittag zog ein *Gewitter auf. Das laute *Donnern erschreckte unseren *Hund. Er verkroch sich *schnell unter dem *Bett.',
 ];
 const fehlerFrage=(bank,k,prompt)=>{
   const w=rnd(bank).split(' '), marked=w.map((x,i)=>x[0]==='*'?i:-1).filter(i=>i>=0);

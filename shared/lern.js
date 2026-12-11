@@ -1,6 +1,6 @@
 // Gemeinsame Engine aller Lern-Apps (Übersicht, Lernseite, Quiz, Probe, Ergebnis, Selbsteinschätzung, Speichern).
 // Ein Fach liefert nur Inhalt: lern('<id>', {topics, n?, probe?, keys?, std?, css?}), siehe CLAUDE.md "Neues Fach".
-// shortcut: Paritäts-/Ablauftests (seeded Vergleich alt/neu, CDP-Flows) liegen nicht im Repo, nur als Vorgehen in CLAUDE.md; ablegen, sobald ein weiteres Fach oder eine Engine-Änderung ansteht.
+// shortcut: Im Repo liegt nur pruefe-wiederholungen.js; Paritäts-/Ablauftests (seeded Vergleich alt/neu, CDP-Flows) nur als Vorgehen in CLAUDE.md. Ablegen, sobald ein weiteres Fach oder eine größere Engine-Änderung ansteht.
 // Die Helfer unten sind global und dürfen im Inhalt nicht neu deklariert werden (sonst SyntaxError).
 
 // ---------- Helfer für den Inhalt ----------
@@ -127,10 +127,11 @@ const L = {
 
   // ----- Quiz -----
   gen(t) { const q = t.gen(); q.topic = t.id; return q; },
-  qKey: q => JSON.stringify([q.prompt, q.sub, q.answer, q.fig || '']),
+  // Antipp-Aufgaben zählen nach dem Text: andere eingebaute Fehler sind keine neue Aufgabe
+  qKey: q => JSON.stringify(q.tap ? q.tap.map(x => x[1]) : [q.prompt, q.sub, q.answer, q.fig || '']),
   startTopic(id) {
     const t = L.T(id), qs = [], seen = new Set();
-    for (let a = 0; a < 80 && qs.length < L.N; a++) { const q = L.gen(t), k = L.qKey(q); if (seen.has(k)) continue; seen.add(k); qs.push(q); }
+    for (let a = 0; a < 500 && qs.length < L.N; a++) { const q = L.gen(t), k = L.qKey(q); if (seen.has(k)) continue; seen.add(k); qs.push(q); }
     L.start({ mode: 'topic', tid: id, title: t.title, qs });
   },
   probeTopics: fokus => L.cfg.topics.filter(t => t.gen && (fokus || !t.fokus)),
