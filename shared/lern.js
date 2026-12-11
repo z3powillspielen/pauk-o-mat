@@ -127,10 +127,11 @@ const L = {
 
   // ----- Quiz -----
   gen(t) { const q = t.gen(); q.topic = t.id; return q; },
-  qKey: q => JSON.stringify([q.prompt, q.sub, q.answer, q.fig || '']),
+  // Antipp-Aufgaben zählen nach dem Text: andere eingebaute Fehler sind keine neue Aufgabe
+  qKey: q => JSON.stringify(q.tap ? q.tap.map(x => x[1]) : [q.prompt, q.sub, q.answer, q.fig || '']),
   startTopic(id) {
     const t = L.T(id), qs = [], seen = new Set();
-    for (let a = 0; a < 80 && qs.length < L.N; a++) { const q = L.gen(t), k = L.qKey(q); if (seen.has(k)) continue; seen.add(k); qs.push(q); }
+    for (let a = 0; a < 500 && qs.length < L.N; a++) { const q = L.gen(t), k = L.qKey(q); if (seen.has(k)) continue; seen.add(k); qs.push(q); }
     L.start({ mode: 'topic', tid: id, title: t.title, qs });
   },
   probeTopics: fokus => L.cfg.topics.filter(t => t.gen && (fokus || !t.fokus)),

@@ -42,9 +42,10 @@ A subject app is **content only**; the page, design, quiz flow, self-rating and 
 
 - **Topic:** `{id, title, kann: '… ich kann …', icon?, learn | merk, std?, gen}`. `learn` = HTML string (or function); `merk` = array of HTML strings (or functions, evaluated on render). `std: true` shows `cfg.std` (the "didn't come from the class's slides" warning). `id` must not be `p`, `best`, `bestF` or `txt` (storage keys). `gen()` returns one random question. `fokus: true` marks Fokus content (see *Content sources*): badge, notice, own section on the home page, excluded from the normal Probe-Arbeit; if `cfg.probe` is set, a second "Probe-Arbeit Fokus" includes everything. A topic with `write: {task, checks, min, max}` instead of `gen` is an ungraded writing task (textarea, sentence count, self-check list).
 - **Question:** `{prompt, sub?, fig?, opts?, answer, explain, unit?, check?, hint?, hintIf?}`; `prompt`, `sub`, `explain`, `fig` are **HTML** (use `esc` for interpolated text). With `opts` (array, already shuffled, usually via `mc(prompt, sub, right, wrongs, explain, {fig})`) it is multiple choice; without, a text field: a number `answer` is compared as a number (comma or dot), otherwise provide `check(v) → bool` and a string `answer`. `cfg.keys` adds on-screen special characters (e.g. `['°','ü','ö']`) under non-numeric text fields. A third type is tap-to-correct: `tap: [[shown, correct], …]` (one pair per word, tapping toggles the first letter's case; `answer` must differ between different questions). The engine sets `topic`; don't.
+- Every `gen` pool needs at least `n` distinct items (sentences, texts …), better more; otherwise runs are silently shorter than `n` and "Bestwert n/n" is unreachable. For tap questions the text is the item.
 - `cfg.n` sets the questions per topic run (default 8). `cfg.probe: n` adds a Probe-Arbeit (one question per topic, then random up to n). `cfg.css` adds subject-specific CSS (e.g. SVG classes); drawings with class `m` get the shared line-drawing style.
 - **Storage** (key from the registry, shape fixed since the first apps): `{<topicId>: best of n, best: best Probe, bestF: best Probe Fokus, p: {<topicId>: 1..3}, txt: {<topicId>: own text}}`. Bests are max; "Falsche nochmal" replays never count. Progress stays on the device.
-- Engine behaviour that must keep working (re-check after touching `lern.js`): Enter submits and never blocks typing, "Weiter" visible after answering on small screens, abort asks for confirmation, `.opts.one` for <3 options, dedupe of generated questions by prompt/sub/answer/figure, self-rating shown next to the result only for first topic runs.
+- Engine behaviour that must keep working (re-check after touching `lern.js`): Enter submits and never blocks typing, "Weiter" visible after answering on small screens, abort asks for confirmation, `.opts.one` for <3 options, dedupe of generated questions by prompt/sub/answer/figure (tap questions: by their corrected text only), self-rating shown next to the result only for first topic runs.
 
 
 ## Design conventions
@@ -78,6 +79,12 @@ Mobile-first (max-width ~560px, `env(safe-area-inset-*)`, ≥44px tap targets), 
 ## Testing
 
 There is no test suite, but verify changes before merging. Do it in a scratch copy of the page, not in the repo.
+
+Repeats, after every content or engine change (all subjects, all topics must say OK):
+
+```
+node pruefe-wiederholungen.js
+```
 
 Syntax check, once per subject. It also catches duplicate top-level names across the scripts, which checking each file on its own misses; it does not check behaviour:
 
