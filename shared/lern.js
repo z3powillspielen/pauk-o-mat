@@ -1,5 +1,5 @@
 // Gemeinsame Engine aller Lern-Apps (Übersicht, Lernseite, Quiz, Probe, Ergebnis, Selbsteinschätzung, Speichern).
-// Ein Fach liefert nur Inhalt: lern('<id>', {topics, probe?, keys?, std?, css?}), siehe CLAUDE.md "Neues Fach".
+// Ein Fach liefert nur Inhalt: lern('<id>', {topics, n?, probe?, keys?, std?, css?}), siehe CLAUDE.md "Neues Fach".
 // shortcut: Paritäts-/Ablauftests (seeded Vergleich alt/neu, CDP-Flows) liegen nicht im Repo, nur als Vorgehen in CLAUDE.md; ablegen, sobald ein weiteres Fach oder eine Engine-Änderung ansteht.
 // Die Helfer unten sind global und dürfen im Inhalt nicht neu deklariert werden (sonst SyntaxError).
 
@@ -33,6 +33,7 @@ function lernTheme(hex) {
 }
 
 const PROG = [['🌱', 'unsicher'], ['🌿', 'geht so'], ['🌳', 'sicher']];
+const FOKUS = '⭐ Fokus: Das kommt nur für dich dazu, wenn du das Abitur nach 12 Jahren anstrebst.';
 
 const L = {
   S: { screen: 'home' }, Q: null,
@@ -41,7 +42,7 @@ const L = {
   init(id, cfg) {
     const sub = SUBJECTS.find(s => s.id === id);
     if (!sub) throw new Error('Fach fehlt in shared/subjects.js: ' + id);
-    cfg.topics.forEach((t, i) => { if (t.id === 'p' || t.id === 'best') throw new Error('Themen-ID reserviert: ' + t.id); t.n = i + 1; });
+    cfg.topics.forEach((t, i) => { if (['p', 'best', 'bestF', 'txt'].includes(t.id)) throw new Error('Themen-ID reserviert: ' + t.id); t.n = i + 1; });
     L.cfg = cfg; L.sub = sub; L.key = sub.key; L.N = cfg.n || 8;
     const th = lernTheme(sub.color), st = document.documentElement.style;
     st.setProperty('--h', th.h); st.setProperty('--btn', th.btn); st.setProperty('--acc', th.acc);
@@ -82,25 +83,46 @@ const L = {
   home() {
     const d = L.load(), p = d.p || {}, cnt = [0, 0, 0, 0], tp = L.cfg.topics, c = L.cfg;
     tp.forEach(t => cnt[p[t.id] || 0]++);
-    return `<a class="back" href="../">‹ Alle Themen</a>
-    <div class="hero"><div class="logo">${L.sub.icon}</div><div><h1>${esc(L.sub.title)} · ${monthLabel(L.sub)}</h1><div class="sub">${esc(L.sub.sub)}</div></div></div>
-    ${c.probe ? `<button class="btn" onclick="L.startProbe()">📝 Probe-Arbeit (${c.probe} Fragen)${d.best != null ? ` · Bestwert ${d.best}/${c.probe}` : ''}</button>` : ''}
-    <div class="sub" style="margin:10px 0 0">Selbsteinschätzung: 🌳 ${cnt[3]} · 🌿 ${cnt[2]} · 🌱 ${cnt[1]} · offen ${cnt[0]}</div>
-    <h2>Ich kann …</h2>
-    ${tp.map(t => `<div class="card"><div><span class="num">${t.n}</span><b>${t.icon ? t.icon + ' ' : ''}${esc(t.title)}</b></div>
+    const card = t => `<div class="card"><div><span class="num">${t.n}</span><b>${t.icon ? t.icon + ' ' : ''}${esc(t.title)}</b>${t.fokus ? ' <span class="tag">⭐ Fokus</span>' : ''}</div>
       <div class="kann sub">${esc(t.kann)}</div>${d[t.id] != null ? `<div class="sub" style="margin:-4px 0 8px">Bestwert ${d[t.id]}/${L.N}</div>` : ''}
       ${L.rate(t.id)}
-      <div class="row"><button class="btn sec sm" onclick="L.go('learn',{tid:'${t.id}'})">📖 Merksätze</button><button class="btn sm" onclick="L.startTopic('${t.id}')">✏️ Üben</button></div></div>`).join('')}`;
+      <div class="row"><button class="btn sec sm" onclick="L.go('learn',{tid:'${t.id}'})">📖 Merksätze</button><button class="btn sm" onclick="L.${t.write ? `go('write',{tid:'${t.id}'})">📝 Schreiben` : `startTopic('${t.id}')">✏️ Üben`}</button></div></div>`;
+    const extra = tp.filter(t => t.fokus);
+    return `<a class="back" href="../">‹ Alle Themen</a>
+    <div class="hero"><div class="logo">${L.sub.icon}</div><div><h1>${esc(L.sub.title)} · ${monthLabel(L.sub)}</h1><div class="sub">${esc(L.sub.sub)}</div></div></div>
+    ${c.probe ? `<button class="btn" onclick="L.startProbe()">📝 Probe-Arbeit (${c.probe} Fragen)${d.best != null ? ` · Bestwert ${d.best}/${c.probe}` : ''}</button>` : ''}${c.probe && extra.length ? `<button class="btn sec" onclick="L.startProbe(true)">⭐ Probe-Arbeit Fokus (${L.probeN(true)} Fragen)${d.bestF != null ? ` · Bestwert ${d.bestF}/${L.probeN(true)}` : ''}</button>` : ''}
+    <div class="sub" style="margin:10px 0 0">Selbsteinschätzung: 🌳 ${cnt[3]} · 🌿 ${cnt[2]} · 🌱 ${cnt[1]} · offen ${cnt[0]}</div>
+    <h2>Ich kann …</h2>
+    ${tp.filter(t => !t.fokus).map(card).join('')}${extra.length ? `<h2>⭐ Fokus: zusätzlich</h2><div class="warn">${FOKUS}</div>${extra.map(card).join('')}` : ''}`;
   },
   learn() {
     const t = L.T(L.S.tid), v = x => typeof x === 'function' ? x() : x;
     const body = t.learn != null ? v(t.learn) : `<ul class="m">${t.merk.map(m => `<li>${v(m)}</li>`).join('')}</ul>`;
     return `<button class="back" onclick="L.go('home')">‹ Übersicht</button>
     <h1><span class="num">${t.n}</span>${esc(t.title)}</h1><div class="kann sub">${esc(t.kann)}</div>
-    ${t.std && L.cfg.std ? `<div class="warn">${L.cfg.std}</div>` : ''}
+    ${t.fokus ? `<div class="warn">${FOKUS}</div>` : ''}${t.std && L.cfg.std ? `<div class="warn">${L.cfg.std}</div>` : ''}
     <div class="card">${body}</div>
     <div class="card"><b>Wie sicher fühlst du dich bei diesem Thema?</b>${L.rate(t.id)}</div>
-    <button class="btn" onclick="L.startTopic('${t.id}')">Jetzt üben →</button>`;
+    <button class="btn" onclick="L.${t.write ? `go('write',{tid:'${t.id}'})">Jetzt schreiben` : `startTopic('${t.id}')">Jetzt üben`} →</button>`;
+  },
+
+  // ----- Schreibauftrag: wird nicht bewertet, Text bleibt auf dem Gerät. topic.write = {task, checks, min, max} -----
+  write() {
+    const t = L.T(L.S.tid), w = t.write, text = (L.load().txt || {})[t.id] || '', done = L.ticks[t.id] || (L.ticks[t.id] = []);
+    return `<button class="back" onclick="L.go('home')">‹ Übersicht</button>
+    <h1><span class="num">${t.n}</span>${esc(t.title)}</h1>${t.fokus ? `<div class="warn">${FOKUS}</div>` : ''}
+    <div class="card"><b>1. Schreiben</b><p>${w.task}</p>
+      <textarea class="ans" id="txt" rows="10" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Dein Text" oninput="L.typed()">${esc(text)}</textarea>
+      <div class="sub" id="cnt">${L.count(text, w)}</div></div>
+    <div class="card"><b>2. Untersuchen und 3. Verbessern</b><p class="sub">Lies deinen Text Punkt für Punkt durch und verbessere ihn oben.</p>
+      ${w.checks.map((c, i) => `<label class="check"><input type="checkbox" ${done[i] ? 'checked' : ''} onchange="{ L.ticks['${t.id}'][${i}] = this.checked; }"><span>${c}</span></label>`).join('')}</div>
+    <div class="card"><b>Wie sicher fühlst du dich beim Schreiben?</b>${L.rate(t.id)}</div>`;
+  },
+  ticks: {},
+  count(text, w) { const n = (text.match(/[^.!?]+[.!?]+/g) || []).length; return `${n} Sätze (Ziel: ${w.min}–${w.max})`; },
+  typed() {
+    const v = $('#txt').value, d = L.load(); (d.txt = d.txt || {})[L.S.tid] = v; L.save(d);
+    $('#cnt').textContent = L.count(v, L.T(L.S.tid).write);
   },
 
   // ----- Quiz -----
@@ -111,10 +133,12 @@ const L = {
     for (let a = 0; a < 80 && qs.length < L.N; a++) { const q = L.gen(t), k = L.qKey(q); if (seen.has(k)) continue; seen.add(k); qs.push(q); }
     L.start({ mode: 'topic', tid: id, title: t.title, qs });
   },
-  startProbe() {
-    const tp = L.cfg.topics, n = L.cfg.probe, qs = tp.map(L.gen), seen = new Set(qs.map(L.qKey));
+  probeTopics: fokus => L.cfg.topics.filter(t => t.gen && (fokus || !t.fokus)),
+  probeN: fokus => fokus ? Math.max(L.cfg.probe + 3, L.probeTopics(true).length) : L.cfg.probe,
+  startProbe(fokus) {
+    const tp = L.probeTopics(fokus), n = L.probeN(fokus), qs = tp.map(L.gen), seen = new Set(qs.map(L.qKey));
     for (let a = 0; qs.length < n && a < 500; a++) { const q = L.gen(rnd(tp)), k = L.qKey(q); if (seen.has(k)) continue; seen.add(k); qs.push(q); }
-    L.start({ mode: 'probe', title: 'Probe-Arbeit', qs: shuffle(qs) });
+    L.start({ mode: 'probe', fokus: !!fokus, title: fokus ? 'Probe-Arbeit Fokus' : 'Probe-Arbeit', qs: shuffle(qs) });
   },
   startRetry() {   // nur die falschen Aufgaben; zählt nicht für Bestwerte
     const qs = shuffle(L.Q.wrong).map(q => Object.assign({}, q, { ok: undefined }));
@@ -124,12 +148,13 @@ const L = {
   quiz() {
     const Q = L.Q, q = Q.qs[Q.i], num = typeof q.answer === 'number';
     let body = `<div class="q">${q.prompt}</div>${q.fig ? `<div class="fig">${q.fig}</div>` : ''}<div class="qs">${q.sub || ''}</div>`;
-    if (q.opts) body += `<div class="opts${q.opts.length < 3 ? ' one' : ''}">${q.opts.map((o, k) => `<button class="opt" id="o${k}" onclick="L.answerChoice(${k})">${esc(o)}</button>`).join('')}</div>`;
+    if (q.tap) body += `<div class="words">${q.tap.map(([w], k) => `<button class="w" id="w${k}" aria-pressed="false" onclick="L.tap(${k})">${esc(w)}</button>`).join('')}</div><button class="btn" id="chk" onclick="L.answerTap()">Prüfen</button>`;
+    else if (q.opts) body += `<div class="opts${q.opts.length < 3 ? ' one' : ''}">${q.opts.map((o, k) => `<button class="opt" id="o${k}" onclick="L.answerChoice(${k})">${esc(o)}</button>`).join('')}</div>`;
     else body += `<input class="ans" id="inp" ${num ? 'inputmode="decimal"' : ''} autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${q.unit ? 'Antwort in ' + q.unit : 'Antwort…'}">
       ${!num && L.cfg.keys ? `<div class="acc">${L.cfg.keys.map(c => `<button onclick="L.ins('${c}')">${c}</button>`).join('')}</div>` : ''}
       <button class="btn" id="chk" onclick="L.answerType()">Prüfen</button>`;
     return `<button class="back" onclick="{ if (confirm('Übung abbrechen?')) L.go('home'); }">‹ Abbrechen</button>
-    <div class="sub">${esc(Q.title)} · Aufgabe ${Q.i + 1} von ${Q.qs.length} · ${Q.score} richtig</div>
+    <div class="sub">${L.T(q.topic).fokus ? '<span class="tag">⭐ Fokus</span> ' : ''}${esc(Q.title)} · Aufgabe ${Q.i + 1} von ${Q.qs.length} · ${Q.score} richtig</div>
     <div class="progress"><i style="width:${Q.i / Q.qs.length * 100}%"></i></div>
     <div class="card">${body}<div id="fb"></div></div>`;
   },
@@ -153,6 +178,24 @@ const L = {
     if (!ok) $('#o' + k).classList.add('wrong');
     L.feedback(ok, q);
   },
+  // Antippen wechselt Groß-/Kleinschreibung des ersten Buchstabens; q.tap = [[gezeigt, richtig], …]
+  flip: w => w.replace(/\p{L}/u, c => c === c.toUpperCase() ? c.toLowerCase() : c.toUpperCase()),
+  tap(k) {
+    if (L.Q.done) return;
+    const b = $('#w' + k), on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', on); b.textContent = on ? L.flip(L.Q.qs[L.Q.i].tap[k][0]) : L.Q.qs[L.Q.i].tap[k][0];
+  },
+  answerTap() {
+    const Q = L.Q; if (Q.done) return;
+    const q = Q.qs[Q.i]; let ok = true;
+    q.tap.forEach(([, right], k) => {
+      const b = $('#w' + k), good = b.textContent === right;
+      b.disabled = true; if (!good) ok = false;
+      if (!good || b.getAttribute('aria-pressed') === 'true') b.classList.add(good ? 'right' : 'wrong');
+    });
+    $('#chk').style.display = 'none';
+    L.feedback(ok, q);
+  },
   answerType() {
     const Q = L.Q; if (Q.done) return;
     const q = Q.qs[Q.i], inp = $('#inp'), v = inp.value;
@@ -167,7 +210,7 @@ const L = {
     const Q = L.Q;
     if (Q.i >= Q.qs.length - 1) {
       const d = L.load();
-      if (Q.mode === 'probe') { if (d.best == null || Q.score > d.best) d.best = Q.score; L.save(d); }
+      if (Q.mode === 'probe') { const k = Q.fokus ? 'bestF' : 'best'; if (d[k] == null || Q.score > d[k]) d[k] = Q.score; L.save(d); }
       else if (Q.mode === 'topic') { d[Q.tid] = Math.max(d[Q.tid] || 0, Q.score); L.save(d); }
       return L.go('result');
     }
@@ -178,8 +221,8 @@ const L = {
     const msg = r === 1 ? 'Perfekt! 🎉' : r >= .8 ? 'Sehr gut! 👏' : r >= .5 ? 'Weiter so! 💪' : 'Übung macht den Meister 🌱';
     const per = {}; Q.qs.forEach(q => { const o = per[q.topic] || (per[q.topic] = { ok: 0, n: 0 }); o.n++; if (q.ok) o.ok++; });
     const ids = Object.keys(per), rt = id => L.rating(id) ? PROG[L.rating(id) - 1][0] : '';
-    const rows = ids.map(id => `<tr><td>${per[id].ok === per[id].n ? '✅' : '⚠️'} ${esc(L.T(id).title)}</td><td>${per[id].ok}/${per[id].n}</td><td>${rt(id)}</td><td>${per[id].ok < per[id].n ? `<button class="btn sec sm" onclick="L.startTopic('${id}')">Üben</button>` : ''}</td></tr>`).join('');
-    const again = Q.mode === 'probe' ? 'L.startProbe()' : Q.mode === 'topic' ? `L.startTopic('${Q.tid}')` : `L.go('home')`;
+    const rows = ids.map(id => `<tr><td>${per[id].ok === per[id].n ? '✅' : '⚠️'} ${L.T(id).fokus ? '⭐ ' : ''}${esc(L.T(id).title)}</td><td>${per[id].ok}/${per[id].n}</td><td>${rt(id)}</td><td>${per[id].ok < per[id].n ? `<button class="btn sec sm" onclick="L.startTopic('${id}')">Üben</button>` : ''}</td></tr>`).join('');
+    const again = Q.mode === 'probe' ? `L.startProbe(${Q.fokus})` : Q.mode === 'topic' ? `L.startTopic('${Q.tid}')` : `L.go('home')`;
     return `<div class="big">${s} / ${n}</div><div class="q">${msg}</div>
     ${Q.mode === 'topic' ? `<div class="card">${L.rel(Q.tid, s, n)}</div>` : ''}
     ${ids.length > 1 ? `<h2>Ergebnis nach Thema</h2><div class="card"><table class="res" id="breakdown">${rows}</table></div>` : ''}
